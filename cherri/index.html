@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>cherri</title>
+  <link rel="icon" href="assets/img/fav.png" type="image/png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --surface: #16161a;
+      --surface2: #1e1e24;
+      --border: #2a2a35;
+      --accent: #e8445a;
+      --accent2: #ff7a8a;
+      --text: #f0eef5;
+      --muted: #8b89a0;
+      --sidebar-w: 220px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    #sidebar.collapsed {
+      transform: translateX(calc(-1 * var(--sidebar-w)));
+    }
+
+    .logo {
+      padding: 28px 24px 20px;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -1px;
+      user-select: none;
+    }
+
+    .logo span { color: var(--text); }
+
+    nav {
+      flex: 1;
+      padding: 8px 0;
+      overflow-y: auto;
+    }
+
+    .nav-section {
+      padding: 8px 16px 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border-radius: 0;
+      transition: color 0.15s, background 0.15s;
+      position: relative;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--text);
+      background: var(--surface2);
+    }
+
+    nav a.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      border-radius: 0 2px 2px 0;
+    }
+
+    nav a .icon { font-size: 1rem; width: 18px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-footer a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      padding: 6px 0;
+      transition: color 0.15s;
+    }
+
+    .sidebar-footer a:hover { color: var(--text); }
+
+    #collapse-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      margin-top: 4px;
+      transition: all 0.15s;
+      text-align: left;
+    }
+
+    #collapse-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    /* ── TOGGLE BUTTON (when collapsed) ── */
+    #expand-btn {
+      position: fixed;
+      top: 18px;
+      left: 14px;
+      z-index: 200;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(232,68,90,0.4);
+      transition: background 0.15s;
+    }
+
+    #expand-btn.visible { display: flex; }
+
+    /* ── MAIN ── */
+    #main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      transition: margin-left 0.3s ease;
+      min-height: 100vh;
+    }
+
+    #main.expanded { margin-left: 0; }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── CONTENT ── */
+    .content {
+      padding: 36px 40px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #1a0a0f 0%, #1e1218 40%, #0d0d0f 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 48px;
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(232,68,90,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 .ch { color: var(--accent); }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      max-width: 480px;
+      margin-bottom: 24px;
+    }
+
+    .version-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .version-tag strong { color: var(--accent2); }
+
+    /* ── NOTICE BANNER ── */
+    .notice {
+      background: rgba(232,68,90,0.08);
+      border: 1px solid rgba(232,68,90,0.25);
+      border-radius: 10px;
+      padding: 14px 20px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--accent2);
+    }
+
+    .notice-icon { font-size: 1.1rem; }
+    .notice-text { flex: 1; }
+    .notice-text strong { color: var(--accent); }
+
+    .close-notice {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: color 0.15s;
+    }
+
+    .close-notice:hover { color: var(--text); }
+
+    /* ── CHANGELOG ── */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .changelog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .changelog-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .changelog-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .changelog-card .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .changelog-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .changelog-card p {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ── QUICK LINKS ── */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    .quick-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quick-card:hover {
+      border-color: var(--accent);
+      background: var(--surface2);
+      transform: translateY(-3px);
+    }
+
+    .quick-card .qicon {
+      font-size: 1.7rem;
+    }
+
+    .quick-card span {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      :root { --sidebar-w: 200px; }
+      .content { padding: 20px 18px; }
+      .hero { padding: 28px 24px; }
+      .hero h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside id="sidebar">
+  <div class="logo">ch<span>erri</span></div>
+
+  <nav>
+    <div class="nav-section">Menu</div>
+    <a href="index.html" class="active"><span class="icon">🏠</span> Home</a>
+
+    <div class="nav-section">Entertainment</div>
+    <a href="pages/games.html"><span class="icon">🎮</span> Games</a>
+    <a href="pages/browser.html"><span class="icon">🌐</span> Browser</a>
+    <a href="pages/movies.html"><span class="icon">🎬</span> Movies &amp; TV</a>
+    <a href="pages/music.html"><span class="icon">🎵</span> Music</a>
+
+    <div class="nav-section">Tools</div>
+    <a href="pages/ai.html"><span class="icon">🤖</span> AI</a>
+    <a href="pages/chatrooms.html"><span class="icon">💬</span> Chatrooms</a>
+
+    <div class="nav-section">Account</div>
+    <a href="pages/profile.html"><span class="icon">👤</span> Profile</a>
+    <a href="pages/partners.html"><span class="icon">🤝</span> Partners</a>
+    <a href="pages/settings.html"><span class="icon">⚙️</span> Settings</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="https://discord.gg/" target="_blank">
+      <span>🎮</span> Join the Discord!
+    </a>
+    <button id="collapse-btn" onclick="toggleSidebar()">← Collapse Sidebar</button>
+  </div>
+</aside>
+
+<!-- Expand button (shows when collapsed) -->
+<button id="expand-btn" onclick="toggleSidebar()">☰</button>
+
+<!-- Main content -->
+<div id="main">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="page-title">Home</span>
+      <span class="badge">v2.2.2.0</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Notice -->
+    <div class="notice" id="ad-notice">
+      <span class="notice-icon">📢</span>
+      <div class="notice-text">
+        <strong>Notice:</strong> Please close any windows opened by ads. Thank you.
+      </div>
+      <button class="close-notice" onclick="document.getElementById('ad-notice').style.display='none'">✕</button>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+      <h1><span class="ch">ch</span>erri</h1>
+      <p>Your all-in-one school entertainment hub. Games, movies, music, AI tools, and more — all in one place.</p>
+      <div class="version-tag">
+        Latest release: <strong>v2.2.2.0</strong> &nbsp;·&nbsp; AI + Chatroom updates
+      </div>
+    </div>
+
+    <!-- Changelog -->
+    <div class="section-title">What's New</div>
+    <div class="changelog-grid">
+      <div class="changelog-card">
+        <div class="card-header">
+          <h3>🤖 AI Updates</h3>
+          <span class="badge">New</span>
+        </div>
+        <p>The AI now has better formatting all around and fully supports <strong>Math</strong>!</p>
+      </div>
+      <div class="changelog-card">
+        <div class="card-header">
+          <h3>💬 Chatroom Updates</h3>
+          <span class="badge">New</span>
+        </div>
+        <p>You can now use <strong>Markdown formatting</strong> in the chatrooms.</p>
+      </div>
+    </div>
+
+    <!-- Quick links -->
+    <div class="section-title">Quick Access</div>
+    <div class="quick-grid">
+      <a class="quick-card" href="pages/games.html">
+        <span class="qicon">🎮</span>
+        <span>Games</span>
+      </a>
+      <a class="quick-card" href="pages/browser.html">
+        <span class="qicon">🌐</span>
+        <span>Browser</span>
+      </a>
+      <a class="quick-card" href="pages/movies.html">
+        <span class="qicon">🎬</span>
+        <span>Movies &amp; TV</span>
+      </a>
+      <a class="quick-card" href="pages/music.html">
+        <span class="qicon">🎵</span>
+        <span>Music</span>
+      </a>
+      <a class="quick-card" href="pages/ai.html">
+        <span class="qicon">🤖</span>
+        <span>AI</span>
+      </a>
+      <a class="quick-card" href="pages/chatrooms.html">
+        <span class="qicon">💬</span>
+        <span>Chatrooms</span>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('main');
+    const btn = document.getElementById('expand-btn');
+    sidebar.classList.toggle('collapsed');
+    main.classList.toggle('expanded');
+    btn.classList.toggle('visible');
+  }
+</script>
+</body>
+</html>

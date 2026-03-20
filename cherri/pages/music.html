@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>cherri – Music</title>
+  <link rel="icon" href="../assets/img/fav.png" type="image/png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+
+<aside id="sidebar">
+  <a class="logo" href="../index.html">ch<span>erri</span></a>
+  <nav>
+    <div class="nav-section">Menu</div>
+    <a href="../index.html"><span class="icon">🏠</span> Home</a>
+    <div class="nav-section">Entertainment</div>
+    <a href="games.html"><span class="icon">🎮</span> Games</a>
+    <a href="browser.html"><span class="icon">🌐</span> Browser</a>
+    <a href="movies.html"><span class="icon">🎬</span> Movies & TV</a>
+    <a href="music.html" class="active"><span class="icon">🎵</span> Music</a>
+    <div class="nav-section">Tools</div>
+    <a href="ai.html"><span class="icon">🤖</span> AI</a>
+    <a href="chatrooms.html"><span class="icon">💬</span> Chatrooms</a>
+    <div class="nav-section">Account</div>
+    <a href="profile.html"><span class="icon">👤</span> Profile</a>
+    <a href="partners.html"><span class="icon">🤝</span> Partners</a>
+    <a href="settings.html"><span class="icon">⚙️</span> Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="https://discord.gg/" target="_blank"><span>🎮</span> Join the Discord!</a>
+    <button id="collapse-btn" onclick="toggleSidebar()">← Collapse Sidebar</button>
+  </div>
+</aside>
+
+<button id="expand-btn" onclick="toggleSidebar()">☰</button>
+
+<div id="main">
+  <div class="topbar">
+    <span class="page-title">🎵 Music</span>
+  </div>
+  <div class="content">
+    <div class="section-title">Music</div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🎧</div>
+        <h3>Streaming</h3>
+        <p>Stream millions of songs.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎤</div>
+        <h3>Artists</h3>
+        <p>Browse by artist.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📻</div>
+        <h3>Radio</h3>
+        <p>Live radio stations.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('collapsed');
+    document.getElementById('main').classList.toggle('expanded');
+    document.getElementById('expand-btn').classList.toggle('visible');
+  }
+</script>
+</body>
+</html>
